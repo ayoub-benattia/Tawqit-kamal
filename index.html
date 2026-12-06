@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1018">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<title>مساحة البرنامج</title>
+<style>
+:root {
+  --bg:#0c1018; --ink:#f4f4f1; --muted:#a7afbd;
+  --panel:#151c28; --edge:rgba(255,255,255,.11);
+  --sun:#f0c36c; --aqua:#64d7c5; --coral:#ff9b79;
+  --lilac:#b7a0ff; --sky:#84b3ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(105,91,190,.18),transparent 34rem),
+    radial-gradient(ellipse at 0% 48%,rgba(53,163,151,.11),transparent 32rem),
+    var(--bg);
+}
+.page{width:min(1120px,calc(100% - 44px));margin:auto;padding:52px 0 70px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:35px}
+.kicker{font-size:12px;letter-spacing:2px;color:#aeb8c9;margin-bottom:12px}
+h1{font-size:clamp(34px,5vw,54px);margin:0;letter-spacing:-1.5px}
+h1 span{color:var(--sun)}
+.intro{color:var(--muted);font-size:14px;margin:0 0 7px}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.period{
+  --accent:var(--sun);--wash:rgba(240,195,108,.11);
+  position:relative;min-height:238px;overflow:hidden;padding:23px;border-radius:24px;
+  border:1px solid var(--edge);
+  background:linear-gradient(145deg,rgba(28,37,53,.96),rgba(17,24,36,.96));
+  box-shadow:0 16px 45px rgba(0,0,0,.17);
+}
+.period::after{
+  content:"";position:absolute;left:-44px;bottom:-76px;width:190px;height:190px;
+  border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
+  border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--accent) 4%,transparent),
+    0 0 0 45px color-mix(in srgb,var(--accent) 3%,transparent);
+  pointer-events:none;
+}
+.period-head{display:flex;align-items:center;gap:12px;margin-bottom:23px;position:relative;z-index:1}
+.index{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--accent);background:var(--wash);font-size:13px;font-weight:bold}
+h2{font-size:20px;margin:0;font-weight:600}
+.head-line{height:1px;flex:1;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 50%,transparent),transparent)}
+.cards{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.task{
+  min-height:74px;padding:13px 14px;border-radius:16px;display:flex;align-items:center;
+  justify-content:space-between;gap:9px;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.09);cursor:pointer;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.task:hover{background:var(--wash);border-color:color-mix(in srgb,var(--accent) 55%,transparent);transform:translateY(-2px)}
+.task-name{font-size:15px;font-weight:500;line-height:1.5}
+.task-check{
+  appearance:none;flex:0 0 22px;width:22px;height:22px;margin:0 0 0 2px;
+  border:1.5px solid color-mix(in srgb,var(--accent) 70%,#fff 10%);
+  border-radius:7px;background:rgba(0,0,0,.18);cursor:pointer;position:relative;
+}
+.task-check:checked{background:var(--accent);border-color:var(--accent)}
+.task-check:checked::after{
+  content:"";position:absolute;width:5px;height:10px;border:solid #101722;
+  border-width:0 2px 2px 0;transform:rotate(45deg);top:3px;left:7px;
+}
+.task.done{background:var(--wash);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.task.done .task-name{text-decoration:line-through;color:var(--muted)}
+.morning{--accent:var(--sun);--wash:rgba(240,195,108,.11)}
+.noon{--accent:var(--aqua);--wash:rgba(100,215,197,.11)}
+.afternoon{--accent:var(--coral);--wash:rgba(255,155,121,.11)}
+.maghrib{--accent:var(--lilac);--wash:rgba(183,160,255,.11)}
+.night{--accent:var(--sky);--wash:rgba(132,179,255,.11)}
+.period.wide{grid-column:1/-1;min-height:185px}
+.period.wide .cards{grid-template-columns:repeat(2,1fr)}
+.period.wide .task{min-height:80px}
+.period.single{min-height:185px}
+.period.single .cards{grid-template-columns:1fr}
+.period.single .task{max-width:440px}
+
+.dashboard{margin-top:20px;padding:24px;border:1px solid var(--edge);border-radius:24px;background:linear-gradient(145deg,rgba(28,37,53,.94),rgba(17,24,36,.96))}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.dash-head h2{font-size:20px}
+.today-progress{margin-bottom:18px}
+.progress-label{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;margin-bottom:9px}
+.progress-track{height:10px;border-radius:20px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--sun));border-radius:20px;transition:width .2s}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat{padding:16px;border:1px solid var(--edge);border-radius:16px;background:rgba(255,255,255,.035)}
+.stat-label{color:var(--muted);font-size:12px;margin-bottom:8px}
+.stat-value{font-size:25px;font-weight:bold}
+.stat-note{font-size:11px;color:var(--muted);margin-top:5px}
+
+.chart-wrap{margin-top:20px}
+.chart-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chart-title{font-size:15px;font-weight:bold}
+.chart-badge{font-size:12px;color:var(--sun);background:rgba(240,195,108,.12);padding:4px 10px;border-radius:99px;border:1px solid rgba(240,195,108,.25)}
+.chart-shell{
+  border:1px solid var(--edge);border-radius:16px;
+  background:rgba(5,9,15,.28);overflow:hidden;
+  direction:ltr;
+}
+.line-chart-scroll{
+  width:100%;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;scrollbar-color:#526276 #182130;
+}
+.chart-canvas-inner{height:300px;min-width:100%;position:relative}
+.chart-canvas-inner canvas{display:block}
+
+@media(max-width:760px){
+ .page{width:calc(100% - 28px);padding:32px 0 45px}
+ .top{display:block;margin-bottom:25px}.intro{margin-top:10px}
+ .board{grid-template-columns:1fr;gap:14px}
+ .period{min-height:0;padding:19px;border-radius:20px}
+ .period.wide{grid-column:auto;min-height:0}
+ .period.wide .cards{grid-template-columns:1fr 1fr}
+ .period.single{min-height:0}
+ .period::after{width:130px;height:130px;left:-45px;bottom:-65px}
+}
+@media(max-width:520px){
+ .period.wide .cards,.cards{grid-template-columns:1fr}
+ .task{min-height:65px}
+ .dashboard{padding:18px}
+ .stat-grid{grid-template-columns:1fr}
+ .stat{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .stat-label{margin:0}.stat-note{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <div><div class="kicker">YOUR DAILY SPACE</div><h1>مساحة <span>البرنامج.</span></h1></div>
+    <p class="intro">خطة البرنامج</p>
+  </header>
+
+  <div class="board" id="taskBoard">
+    <!-- 01: الصباح -->
+    <section class="period morning">
+      <div class="period-head"><span class="index">01</span><h2>الصباح</h2><span class="head-line"></span></div>
+      <div class="cards">
+        <label class="task" data-task-id="math"><span class="task-name">الرياضيات</span><input class="task-check" type="checkbox" aria-label="إنجاز الرياضيات"></label>
+        <label class="task" data-task-id="accounting"><span class="task-name">المحاسبة</span><input class="task-check" type="checkbox" aria-label="إنجاز المحاسبة"></label>
+        <label class="task" data-task-id="sharia"><span class="task-name">شريعة</span><input class="task-check" type="checkbox" aria-label="إنجاز الشريعة"></label>
+      </div>
+    </section>
+
+    <!-- 02: الظهيرة -->
+    <section class="period noon">
+      <div class="period-head"><span class="index">02</span><h2>الظهيرة</h2><span class="head-line"></span></div>
+      <div class="cards">
+        <label class="task" data-task-id="history"><span class="task-name">تاريخ وجغرافيا</span><input class="task-check" type="checkbox" aria-label="إنجاز التاريخ والجغرافيا"></label>
+        <label class="task" data-task-id="economics"><span class="task-name">الاقتصاد</span><input class="task-check" type="checkbox" aria-label="إنجاز الاقتصاد"></label>
+      </div>
+    </section>
+
+    <!-- 03: العصر -->
+    <section class="period afternoon wide">
+      <div class="period-head"><span class="index">03</span><h2>العصر</h2><span class="head-line"></span></div>
+      <div class="cards">
+        <label class="task" data-task-id="philosophy"><span class="task-name">فلسفة</span><input class="task-check" type="checkbox" aria-label="إنجاز الفلسفة"></label>
+        <label class="task" data-task-id="arabic"><span class="task-name">اللغة العربية</span><input class="task-check" type="checkbox" aria-label="إنجاز اللغة العربية"></label>
+      </div>
+    </section>
+
+    <!-- 04: المغرب -->
+    <section class="period maghrib single">
+      <div class="period-head"><span class="index">04</span><h2>المغرب</h2><span class="head-line"></span></div>
+      <div class="cards">
+        <label class="task" data-task-id="french"><span class="task-name">الفرنسية</span><input class="task-check" type="checkbox" aria-label="إنجاز الفرنسية"></label>
+      </div>
+    </section>
+
+    <!-- 05: العشاء -->
+    <section class="period night single">
+      <div class="period-head"><span class="index">05</span><h2>العشاء</h2><span class="head-line"></span></div>
+      <div class="cards">
+        <label class="task" data-task-id="english"><span class="task-name">الإنجليزية</span><input class="task-check" type="checkbox" aria-label="إنجاز الإنجليزية"></label>
+      </div>
+    </section>
+  </div>
+
+  <section class="dashboard" aria-labelledby="dashboardTitle">
+    <div class="dash-head">
+      <h2 id="dashboardTitle">متابعة الإنجاز</h2>
+    </div>
+    <div class="today-progress">
+      <div class="progress-label"><span id="progressText">إنجاز اليوم</span><strong id="progressCount">0% (0 / 10)</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">إنجاز هذا الأسبوع</div><div class="stat-value" id="weekStat">0%</div><div class="stat-note">معدل النقاط الموزونة للأسبوع</div></div>
+      <div class="stat"><div class="stat-label">إنجاز هذا الشهر</div><div class="stat-value" id="monthStat">0%</div><div class="stat-note">معدل النقاط الموزونة للشهر</div></div>
+      <div class="stat"><div class="stat-label">نقاط اليوم المنجزة</div><div class="stat-value" id="todayStat">0 / 10</div><div class="stat-note">المهام: 0 من 9</div></div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-header">
+        <div class="chart-title">منحنى التقدم</div>
+        <span class="chart-badge" id="windowBadge">نافذة أسبوع (7 أيام)</span>
+      </div>
+      <div class="chart-shell">
+        <div class="line-chart-scroll" id="lineChartScroll" tabindex="0" aria-label="مخطط تقدّم قابل للسحب أفقياً">
+          <div class="chart-canvas-inner" id="chartCanvasInner"><canvas id="progressLineChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+  });
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, getDoc, getDocs, collection, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// إعدادات مشروع Firebase الجديد (tawqit-kamal)
+const firebaseConfig = {
+  apiKey: "AIzaSyDvDqndgUnfrqcZKBlq6B6gnvfBe2Yvuzo",
+  authDomain: "tawqit-kamal.firebaseapp.com",
+  projectId: "tawqit-kamal",
+  storageBucket: "tawqit-kamal.firebasestorage.app",
+  messagingSenderId: "866846722598",
+  appId: "1:866846722598:web:6ad429fcabd2e1c51ef4e7",
+  measurementId: "G-GTKB408L0V"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const TASKS_COLLECTION = "daily_progress";
+
+// أوزان المواد الجديدة (المجموع الكلي = 10 نقاط = 100%)
+const TASK_WEIGHTS = {
+  accounting: 2,    // المحاسبة 20%
+  economics: 2,     // الاقتصاد 20%
+  math: 2,          // الرياضيات 20%
+  history: 1.5,     // التاريخ والجغرافيا 15%
+  arabic: 1,        // اللغة العربية 10%
+  philosophy: 0.5,  // الفلسفة 5%
+  sharia: 0.5,      // الشريعة 5%
+  french: 0.25,     // الفرنسية 2.5%
+  english: 0.25     // الإنجليزية 2.5%
+};
+const MAX_SCORE = 10;
+
+const taskElements = [...document.querySelectorAll("[data-task-id]")];
+const taskIds = taskElements.map(el => el.dataset.taskId);
+const today = localDateString(new Date());
+
+let completed = {};
+let cachedRecords = [];
+let loading = false;
+let saveQueue = Promise.resolve();
+
+function localDateString(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function dateFromString(value) {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function countDone(map) {
+  return taskIds.filter(id => map && map[id] === true).length;
+}
+
+function calculateScore(map) {
+  if (!map) return 0;
+  let score = 0;
+  for (const id of taskIds) {
+    if (map[id] === true) {
+      score += (TASK_WEIGHTS[id] || 0);
+    }
+  }
+  return Math.round(score * 100) / 100;
+}
+
+function calculatePercent(map) {
+  return Math.round((calculateScore(map) / MAX_SCORE) * 1000) / 10;
+}
+
+function renderTasks() {
+  taskElements.forEach(el => {
+    const checkbox = el.querySelector(".task-check");
+    const done = completed[el.dataset.taskId] === true;
+    checkbox.checked = done;
+    el.classList.toggle("done", done);
+  });
+  const doneTasks = countDone(completed);
+  const score = calculateScore(completed);
+  const percent = calculatePercent(completed);
+
+  document.getElementById("progressCount").textContent = `${percent}% (${score} / ${MAX_SCORE})`;
+  document.getElementById("todayStat").textContent = `${score} / ${MAX_SCORE}`;
+  document.querySelector("#todayStat + .stat-note").textContent = `المهام المنجزة: ${doneTasks} من ${taskIds.length}`;
+  document.getElementById("progressFill").style.width = `${Math.min(100, percent)}%`;
+  document.getElementById("progressText").textContent = `إنجاز اليوم (${percent}%)`;
+}
+
+async function loadToday() {
+  loading = true;
+  completed = {};
+  renderTasks();
+  try {
+    const snapshot = await getDoc(doc(db, TASKS_COLLECTION, today));
+    if (snapshot.exists()) {
+      const data = snapshot.data();
+      completed = data.completed && typeof data.completed === "object" ? data.completed : {};
+    }
+    renderTasks();
+    if (cachedRecords.length) renderProgressChart(cachedRecords, new Date());
+  } catch (error) {
+    console.error("تعذر تحميل سجل اليوم:", error);
+  } finally {
+    loading = false;
+  }
+}
+
+async function saveToday() {
+  const snapshotToSave = { ...completed };
+  saveQueue = saveQueue.then(() =>
+    setDoc(doc(db, TASKS_COLLECTION, today), {
+      date: today,
+      completed: snapshotToSave,
+      score: calculateScore(snapshotToSave),
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+  );
+  try {
+    await saveQueue;
+    await refreshStatistics();
+  } catch (error) {
+    console.error("فشل حفظ الإنجاز:", error);
+  }
+}
+
+function percentForDays(docs, start, end) {
+  const totalDays = Math.max(1, Math.round((end - start) / 86400000) + 1);
+  const maxPossiblePoints = totalDays * MAX_SCORE;
+  let earnedPoints = 0;
+  docs.forEach(data => { earnedPoints += calculateScore(data.completed || {}); });
+  return Math.round((earnedPoints / maxPossiblePoints) * 100);
+}
+
+async function refreshStatistics() {
+  try {
+    const snapshot = await getDocs(collection(db, TASKS_COLLECTION));
+    cachedRecords = snapshot.docs.map(item => item.data()).filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date || ""));
+    const now = new Date();
+    const startWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayOfWeek = (startWeek.getDay() + 6) % 7;
+    startWeek.setDate(startWeek.getDate() - dayOfWeek);
+    const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const weekRecords = cachedRecords.filter(item => {
+      const d = dateFromString(item.date);
+      return d >= startWeek && d <= now;
+    });
+    const monthRecords = cachedRecords.filter(item => {
+      const d = dateFromString(item.date);
+      return d >= startMonth && d <= now;
+    });
+
+    document.getElementById("weekStat").textContent = `${percentForDays(weekRecords, startWeek, now)}%`;
+    document.getElementById("monthStat").textContent = `${percentForDays(monthRecords, startMonth, now)}%`;
+    renderProgressChart(cachedRecords, now);
+  } catch (error) {
+    console.error("تعذر تحميل الإحصاءات:", error);
+  }
+}
+
+let progressChart = null;
+
+function renderProgressChart(records, now) {
+  const canvas = document.getElementById("progressLineChart");
+  const scroll = document.getElementById("lineChartScroll");
+  const inner = document.getElementById("chartCanvasInner");
+  const badge = document.getElementById("windowBadge");
+
+  const isMobile = window.innerWidth <= 760;
+  const visibleDays = isMobile ? 7 : 14;
+  badge.textContent = isMobile ? "نافذة أسبوع (7 أيام)" : "نافذة أسبوعين (14 يوماً)";
+
+  const recordMap = new Map(records.map(item => [item.date, item]));
+  const savedDates = records.map(item => item.date).filter(Boolean).sort();
+  const earliest = savedDates.length
+    ? dateFromString(savedDates[0])
+    : new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const start = new Date(earliest.getFullYear(), earliest.getMonth(), earliest.getDate());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const finish = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayCount = Math.max(visibleDays, Math.floor((finish - start) / 86400000) + 1);
+
+  const labels = [];
+  const dataPoints = [];
+
+  for (let i = 0; i < dayCount; i++) {
+    const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const key = localDateString(day);
+    const label = (i === 0 || day.getDate() === 1)
+      ? `${day.getDate()}/${day.getMonth() + 1}`
+      : `${day.getDate()}`;
+    labels.push(label);
+
+    let completedForDay = (recordMap.get(key) || {}).completed;
+    if (key === today) completedForDay = completed;
+
+    if (!completedForDay && day > finish) {
+      dataPoints.push(null);
+    } else {
+      dataPoints.push(calculatePercent(completedForDay || {}));
+    }
+  }
+
+  const viewportWidth = Math.max(260, scroll.clientWidth);
+  const pxPerDay = viewportWidth / visibleDays;
+  const chartWidth = Math.max(viewportWidth, Math.round(dayCount * pxPerDay));
+
+  inner.style.width = `${chartWidth}px`;
+  inner.style.height = "300px";
+
+  const topPad = 20;
+  const bottomPad = 32;
+
+  if (progressChart) progressChart.destroy();
+
+  const ctx2d = canvas.getContext("2d");
+  const areaGradient = ctx2d.createLinearGradient(0, topPad, 0, 300 - bottomPad);
+  areaGradient.addColorStop(0, "rgba(240, 195, 108, 0.28)");
+  areaGradient.addColorStop(1, "rgba(240, 195, 108, 0.0)");
+
+  progressChart = new Chart(canvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "نسبة الإنجاز اليومي",
+        data: dataPoints,
+        borderColor: "#f0c36c",
+        backgroundColor: areaGradient,
+        borderWidth: 3.5,
+        pointRadius: ctx => ctx.dataIndex === dayCount - 1 ? 5.5 : 3.5,
+        pointHoverRadius: 7,
+        pointBorderWidth: 2,
+        pointBorderColor: "#111925",
+        pointBackgroundColor: "#f0c36c",
+        tension: 0.18,
+        spanGaps: true,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 300 },
+      interaction: { mode: "index", intersect: false },
+      layout: { padding: { top: topPad, right: 16, left: 16, bottom: 6 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#202a39",
+          titleColor: "#fff",
+          bodyColor: "#f0c36c",
+          borderColor: "rgba(240,195,108,.35)",
+          borderWidth: 1,
+          padding: 11,
+          displayColors: false,
+          callbacks: {
+            title(items) {
+              const idx = items[0].dataIndex;
+              const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + idx);
+              return `يوم ${localDateString(d)}`;
+            },
+            label(context) {
+              const val = context.parsed.y;
+              if (val === null) return "لا توجد بيانات";
+              const pts = Math.round((val / 100) * MAX_SCORE * 100) / 100;
+              return `الإنجاز: ${val}% (${pts} من ${MAX_SCORE})`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: "rgba(255,255,255,.06)", drawTicks: false },
+          border: { color: "rgba(255,255,255,.15)" },
+          ticks: {
+            color: "#c1c8d3",
+            maxRotation: 0,
+            autoSkip: false,
+            font: { size: 11 }
+          }
+        },
+        y: {
+          min: 0,
+          max: 100,
+          grid: { color: "rgba(255,255,255,.09)" },
+          border: { display: false },
+          ticks: {
+            stepSize: 25,
+            display: false
+          }
+        }
+      }
+    }
+  });
+
+  if (!scroll.dataset.positioned) {
+    requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
+    scroll.dataset.positioned = "true";
+  }
+}
+
+taskElements.forEach(el => {
+  el.querySelector(".task-check").addEventListener("change", event => {
+    if (loading) return;
+    completed[el.dataset.taskId] = event.target.checked;
+    el.classList.toggle("done", event.target.checked);
+    renderTasks();
+    if (cachedRecords.length) renderProgressChart(cachedRecords, new Date());
+    saveToday();
+  });
+});
+
+window.addEventListener("resize", () => {
+  if (cachedRecords.length) renderProgressChart(cachedRecords, new Date());
+});
+
+try {
+  await loadToday();
+  await refreshStatistics();
+} catch (error) {
+  console.error("Firebase initialization error:", error);
+}
+</script>
+</body>
+</html>
